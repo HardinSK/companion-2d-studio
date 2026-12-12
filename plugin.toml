@@ -1,0 +1,21 @@
+[plugin]
+id = "companion-2d-studio"
+name = "2D Companion Studio"
+version = "1.0.0"
+description = "Editor and manager for 2D companion models and animations in Astra AI"
+author = "Hardin_SK"
+license = "MIT"
+
+[entry]
+command = "python"
+args = ["-m", "src.plugin"]
+runtimes = ["python"]
+
+[capabilities]
+ui_contributions = true
+
+[permissions]
+
+[platform]
+os = []
+arch = []

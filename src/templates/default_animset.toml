@@ -1,0 +1,393 @@
+clips = [
+    { name = "idle", file = "clips/idle.png", fps = 8 },
+    { name = "fly", file = "clips/idle_fly.png", fps = 12 },
+    { name = "walk", file = "clips/walk.png", fps = 10 },
+    { name = "greet", file = "clips/greet.png", fps = 7 },
+    { name = "sit", file = "clips/idle_sit.png", fps = 8, seat = 52 },
+    { name = "sit2", file = "clips/idle_sit_2.png", fps = 8, seat = 53 },
+    { name = "sit_sad", file = "clips/idle_sit_sad.png", fps = 6, seat = 52 },
+    { name = "sleep_in", file = "clips/sleep_in.png", fps = 10, seat = 53 },
+    { name = "sleep", file = "clips/sleep_loop.png", fps = 4, seat = 53 },
+    { name = "sleep_out", file = "clips/sleep_out.png", fps = 10, seat = 53 },
+    { name = "action_in", file = "clips/action_execute_in.png", fps = 10, seat = 52 },
+    { name = "action", file = "clips/action_execute_loop.png", fps = 8, seat = 52 },
+    { name = "action_out", file = "clips/action_execute_out.png", fps = 10, seat = 52 },
+    { name = "dance_slow", file = "clips/dance.png", fps = 4.25 },
+    { name = "dance_mid", file = "clips/dance.png", fps = 5.8 },
+    { name = "dance_fast", file = "clips/dance.png", fps = 7.5 },
+    { name = "reminder", file = "clips/reminder.png", fps = 8 },
+    { name = "heart_cheer", file = "clips/heart_cheer.png", fps = 8, seat = 52 },
+    { name = "rain_greet", file = "clips/rain_greet.png", fps = 8.0, seat = 52 },
+    { name = "rain_idle", file = "clips/rain_idle.png", fps = 8.0, seat = 52 },
+    { name = "rain_sit", file = "clips/rain_sit.png", fps = 8.0, seat = 52 },
+]
+overlay_clips = [
+    { name = "weather_sun_in", file = "clips/weather_sun_in.png", fps = 12 },
+    { name = "weather_sun", file = "clips/weather_sun_loop.png", fps = 5 },
+    { name = "weather_sun_out", file = "clips/weather_sun_out.png", fps = 12 },
+    { name = "weather_cloud_in", file = "clips/weather_cloud_in.png", fps = 12 },
+    { name = "weather_cloud", file = "clips/weather_cloud_loop.png", fps = 5 },
+    { name = "weather_cloud_out", file = "clips/weather_cloud_out.png", fps = 12 },
+    { name = "weather_rain_in", file = "clips/weather_rain_in.png", fps = 12 },
+    { name = "weather_rain", file = "clips/weather_rain_loop.png", fps = 6 },
+    { name = "weather_rain_out", file = "clips/weather_rain_out.png", fps = 12 },
+    { name = "weather_storm_in", file = "clips/weather_storm_in.png", fps = 12 },
+    { name = "weather_storm", file = "clips/weather_storm_loop.png", fps = 8 },
+    { name = "weather_storm_out", file = "clips/weather_storm_out.png", fps = 12 },
+]
+
+[animpack]
+kind = "pixel"
+name = "nayu-custom-anims"
+
+[animations]
+kind = "pixel"
+name = "Nayu (Кастомная) Anims"
+
+[sprite]
+frame = 64
+scale = 4
+fps = 10
+seat_offset = 0
+
+[states]
+default = "idle"
+
+[states.idle]
+clip = "idle"
+loop = true
+transitions = [
+    { on = "sit", to = "sit" },
+    { on = "dragged", to = "drag" },
+    { on = "idle_timeout", to = "sleep" },
+    { on = "launched", to = "greet" },
+    { on = "action_start", to = "action" },
+    { on = "music_slow", to = "dance_slow" },
+    { on = "music_mid", to = "dance_mid" },
+    { on = "music_fast", to = "dance_fast" },
+    { on = "reminder_start", to = "reminder" },
+    { on = "heart_cheer", to = "heart_cheer" },
+    { on = "weather_rain", to = "rain_in" },
+]
+
+[states.sit]
+pick = "random"
+reroll_secs = [
+    25,
+    50,
+]
+transitions = [
+    { on = "unsit", to = "idle" },
+    { on = "dragged", to = "drag" },
+    { on = "idle_timeout", to = "sit_sleep" },
+    { on = "action_start", to = "sit_action" },
+    { on = "walk_start", to = "sit_walk" },
+    { on = "walk_left", to = "sit_walk" },
+    { on = "walk_middle", to = "sit_walk" },
+    { on = "walk_right", to = "sit_walk" },
+    { on = "music_slow", to = "sit_dance_slow" },
+    { on = "music_mid", to = "sit_dance_mid" },
+    { on = "music_fast", to = "sit_dance_fast" },
+    { on = "reminder_start", to = "sit_reminder" },
+    { on = "heart_cheer", to = "heart_cheer" },
+    { on = "weather_rain", to = "rain_sit" },
+]
+
+[[states.sit.variants]]
+clip = "sit"
+
+[[states.sit.variants]]
+clip = "sit2"
+
+[[states.sit.variants]]
+clip = "sit_sad"
+moods = [
+    "sad",
+]
+
+[states.drag]
+clip = "fly"
+loop = true
+transitions = [
+    { on = "sit", to = "sit" },
+    { on = "drag_end", to = "idle" },
+]
+
+[states.greet]
+clip = "greet"
+loop = false
+transitions = [
+    { on = "clip_finished", to = "idle" },
+    { on = "dragged", to = "drag" },
+]
+
+[states.sleep]
+clip = "sleep"
+loop = true
+start = "sleep_in"
+end = "sleep_out"
+transitions = [
+    { on = "any_input", to = "idle" },
+    { on = "dragged", to = "drag" },
+    { on = "action_start", to = "action" },
+    { on = "music_slow", to = "dance_slow" },
+    { on = "music_mid", to = "dance_mid" },
+    { on = "music_fast", to = "dance_fast" },
+]
+
+[states.sit_sleep]
+clip = "sleep"
+loop = true
+end = "sleep_out"
+transitions = [
+    { on = "any_input", to = "sit" },
+    { on = "dragged", to = "drag" },
+    { on = "action_start", to = "sit_action" },
+    { on = "music_slow", to = "sit_dance_slow" },
+    { on = "music_mid", to = "sit_dance_mid" },
+    { on = "music_fast", to = "sit_dance_fast" },
+    { on = "walk_left", to = "sit_walk" },
+    { on = "walk_middle", to = "sit_walk" },
+    { on = "walk_right", to = "sit_walk" },
+]
+
+[states.action]
+clip = "action"
+loop = true
+start = "action_in"
+end = "action_out"
+transitions = [
+    { on = "action_end", to = "idle" },
+    { on = "idle_timeout", to = "sleep" },
+    { on = "dragged", to = "drag" },
+]
+
+[states.sit_action]
+clip = "action"
+loop = true
+start = "action_in"
+end = "action_out"
+transitions = [
+    { on = "action_end", to = "sit" },
+    { on = "idle_timeout", to = "sit_sleep" },
+    { on = "dragged", to = "drag" },
+    { on = "walk_left", to = "sit_walk" },
+    { on = "walk_middle", to = "sit_walk" },
+    { on = "walk_right", to = "sit_walk" },
+]
+
+[states.dance_slow]
+clip = "dance_slow"
+loop = true
+transitions = [
+    { on = "music_mid", to = "dance_mid" },
+    { on = "music_fast", to = "dance_fast" },
+    { on = "music_stop", to = "idle" },
+    { on = "dragged", to = "drag" },
+    { on = "action_start", to = "action" },
+    { on = "idle_timeout", to = "sleep" },
+    { on = "reminder_start", to = "reminder" },
+]
+
+[states.sit_dance_slow]
+clip = "dance_slow"
+loop = true
+transitions = [
+    { on = "music_mid", to = "sit_dance_mid" },
+    { on = "music_fast", to = "sit_dance_fast" },
+    { on = "music_stop", to = "sit" },
+    { on = "dragged", to = "drag" },
+    { on = "action_start", to = "sit_action" },
+    { on = "idle_timeout", to = "sit_sleep" },
+    { on = "reminder_start", to = "sit_reminder" },
+]
+
+[states.dance_mid]
+clip = "dance_mid"
+loop = true
+transitions = [
+    { on = "music_slow", to = "dance_slow" },
+    { on = "music_fast", to = "dance_fast" },
+    { on = "music_stop", to = "idle" },
+    { on = "dragged", to = "drag" },
+    { on = "action_start", to = "action" },
+    { on = "idle_timeout", to = "sleep" },
+    { on = "reminder_start", to = "reminder" },
+]
+
+[states.sit_dance_mid]
+clip = "dance_mid"
+loop = true
+transitions = [
+    { on = "music_slow", to = "sit_dance_slow" },
+    { on = "music_fast", to = "sit_dance_fast" },
+    { on = "music_stop", to = "sit" },
+    { on = "dragged", to = "drag" },
+    { on = "action_start", to = "sit_action" },
+    { on = "idle_timeout", to = "sit_sleep" },
+    { on = "reminder_start", to = "sit_reminder" },
+]
+
+[states.dance_fast]
+clip = "dance_fast"
+loop = true
+transitions = [
+    { on = "music_slow", to = "dance_slow" },
+    { on = "music_mid", to = "dance_mid" },
+    { on = "music_stop", to = "idle" },
+    { on = "dragged", to = "drag" },
+    { on = "action_start", to = "action" },
+    { on = "idle_timeout", to = "sleep" },
+    { on = "reminder_start", to = "reminder" },
+]
+
+[states.sit_dance_fast]
+clip = "dance_fast"
+loop = true
+transitions = [
+    { on = "music_slow", to = "sit_dance_slow" },
+    { on = "music_mid", to = "sit_dance_mid" },
+    { on = "music_stop", to = "sit" },
+    { on = "dragged", to = "drag" },
+    { on = "action_start", to = "sit_action" },
+    { on = "idle_timeout", to = "sit_sleep" },
+    { on = "reminder_start", to = "sit_reminder" },
+]
+
+[states.sit_walk]
+clip = "walk"
+loop = true
+transitions = [
+    { on = "walk_end", to = "sit" },
+    { on = "dragged", to = "drag" },
+    { on = "idle_timeout", to = "sit_sleep" },
+]
+
+[states.reminder]
+clip = "reminder"
+loop = true
+transitions = [
+    { on = "reminder_end", to = "idle" },
+    { on = "dragged", to = "drag" },
+    { on = "action_start", to = "action" },
+    { on = "idle_timeout", to = "sleep" },
+]
+
+[states.sit_reminder]
+clip = "reminder"
+loop = true
+transitions = [
+    { on = "reminder_end", to = "sit" },
+    { on = "dragged", to = "drag" },
+    { on = "action_start", to = "sit_action" },
+    { on = "idle_timeout", to = "sit_sleep" },
+    { on = "walk_left", to = "sit_walk" },
+    { on = "walk_middle", to = "sit_walk" },
+    { on = "walk_right", to = "sit_walk" },
+]
+
+[states.heart_cheer]
+clip = "heart_cheer"
+loop = true
+transitions = [
+    { on = "dragged", to = "drag" },
+    { on = "any_input", to = "idle" },
+]
+
+[states.rain_in]
+clip = "rain_greet"
+loop = false
+transitions = [
+    { on = "clip_finished", to = "rain_idle" },
+    { on = "weather_clear", to = "idle" },
+    { on = "dragged", to = "drag" },
+]
+
+[states.rain_idle]
+clip = "rain_idle"
+loop = true
+transitions = [
+    { on = "sit", to = "rain_sit" },
+    { on = "weather_clear", to = "idle" },
+    { on = "dragged", to = "drag" },
+    { on = "heart_cheer", to = "heart_cheer" },
+]
+
+[states.rain_sit]
+clip = "rain_sit"
+loop = true
+transitions = [
+    { on = "unsit", to = "rain_idle" },
+    { on = "weather_clear", to = "sit" },
+    { on = "weather_rain", to = "rain_sit" },
+    { on = "dragged", to = "drag" },
+    { on = "heart_cheer", to = "heart_cheer" },
+]
+
+[overlay]
+frame = 64
+scale = 4
+fps = 10
+offset = [
+    0,
+    -20,
+]
+
+[overlays]
+default = "none"
+
+[overlays.none]
+transitions = [
+    { on = "weather_sun", to = "sun" },
+    { on = "weather_cloud", to = "cloud" },
+    { on = "weather_rain", to = "rain" },
+    { on = "weather_storm", to = "storm" },
+]
+
+[overlays.sun]
+clip = "weather_sun"
+loop = true
+start = "weather_sun_in"
+end = "weather_sun_out"
+transitions = [
+    { on = "weather_clear", to = "none" },
+    { on = "weather_cloud", to = "cloud" },
+    { on = "weather_rain", to = "rain" },
+    { on = "weather_storm", to = "storm" },
+]
+
+[overlays.cloud]
+clip = "weather_cloud"
+loop = true
+start = "weather_cloud_in"
+end = "weather_cloud_out"
+transitions = [
+    { on = "weather_clear", to = "none" },
+    { on = "weather_sun", to = "sun" },
+    { on = "weather_rain", to = "rain" },
+    { on = "weather_storm", to = "storm" },
+]
+
+[overlays.rain]
+clip = "weather_rain"
+loop = true
+start = "weather_rain_in"
+end = "weather_rain_out"
+transitions = [
+    { on = "weather_clear", to = "none" },
+    { on = "weather_sun", to = "sun" },
+    { on = "weather_cloud", to = "cloud" },
+    { on = "weather_storm", to = "storm" },
+]
+
+[overlays.storm]
+clip = "weather_storm"
+loop = true
+start = "weather_storm_in"
+end = "weather_storm_out"
+transitions = [
+    { on = "weather_clear", to = "none" },
+    { on = "weather_sun", to = "sun" },
+    { on = "weather_cloud", to = "cloud" },
+    { on = "weather_rain", to = "rain" },
+]

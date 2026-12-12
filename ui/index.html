@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>2D Companion Studio</title>
+  <!-- Astra Bridge must be loaded first -->
+  <script src="http://astra-plugin.localhost/bridge/astra-bridge.js"></script>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./pixel_editor.css">
+</head>
+<body>
+  <div class="studio-app">
+    <!-- Header -->
+    <header class="studio-header">
+      <div class="header-brand">
+        <div class="brand-icon">🎨</div>
+        <div class="brand-title">2D Companion Studio</div>
+        <div class="active-pill" id="activePill" title="Текущий персонаж, который надет и активен на экране Windows">
+          <span class="active-dot"></span>
+          <span id="activeCharLabel">На экране: Загрузка...</span>
+        </div>
+      </div>
+
+      <!-- Character Switcher for Editor -->
+      <div class="header-editor-select" title="Выберите персонажа для просмотра и редактирования в Студии">
+        <span class="editor-select-label">✏️ В студии:</span>
+        <select id="headerCharSelect" class="header-char-dropdown">
+          <!-- Loaded dynamically -->
+        </select>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn btn-pixel-studio-launch" id="btnOpenPixelStudio" title="Открыть полноэкранный профессиональный редактор пиксель-арта и анимаций">
+          <span>🎨</span> <b>Пиксель-Аниматор PRO</b> <span class="badge-pro">STUDIO</span>
+        </button>
+        <button class="btn btn-primary" id="btnCloneNayu">
+          <span>✨</span> Клонировать 2D Nayu
+        </button>
+        <button class="btn" id="btnSetActive" title="Надеть выбранного в студии персонажа на рабочий стол Windows">
+          <span>👔</span> Надеть на экран
+        </button>
+        <button class="btn btn-success" id="btnSaveAll" title="Сохранить изменения в Astra pack">
+          <span>💾</span> Сохранить всё
+        </button>
+      </div>
+    </header>
+
+    <!-- Main View -->
+    <div class="studio-main">
+      <!-- Left Panel -->
+      <aside class="panel-left">
+        <nav class="panel-tabs">
+          <button class="tab-btn active" data-tab="tab-chars">Персонажи</button>
+          <button class="tab-btn" data-tab="tab-sprites">Спрайты</button>
+          <button class="tab-btn" data-tab="tab-clips">Клипы</button>
+          <button class="tab-btn" data-tab="tab-states">Состояния</button>
+          <button class="tab-btn" id="tabBtnPixelStudio" data-tab="tab-pixel-studio" style="color: #64d8cb; font-weight: 700; border-left: 2px solid #14b8a6;">🎨 Пиксель-Арт</button>
+        </nav>
+
+        <!-- Tab 1: Characters -->
+        <div class="tab-content active" id="tab-chars">
+          <div class="section-card">
+            <div class="section-title">
+              <span>Список персонажей</span>
+              <span id="charCountBadge" class="badge badge-builtin">0</span>
+            </div>
+            <div style="font-size: 11px; color: var(--color-text-muted); margin-bottom: 10px; line-height: 1.4;">
+              Кликните на карточку персонажа, чтобы открыть его в Студии для настройки анимаций, клипов и триггеров.
+            </div>
+            <div class="char-grid" id="charGrid">
+              <!-- Loaded dynamically -->
+            </div>
+          </div>
+
+          <div class="section-card" id="cardCharSettings">
+            <div class="section-title">Настройки персонажа</div>
+            <div id="builtinLockNote" style="display: none; font-size: 11px; color: #93c5fd; background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.3); padding: 8px 10px; border-radius: 6px; margin-bottom: 10px;">
+              🔒 Встроенный персонаж Nayu (2D) защищён от изменений. Чтобы редактировать параметры, используйте кнопку «✨ Клонировать 2D Nayu» вверху.
+            </div>
+            <div class="form-group">
+              <label class="form-label">Отображаемое имя</label>
+              <input type="text" class="form-input" id="inputCharName" placeholder="Имя персонажа">
+            </div>
+            <div class="form-group">
+              <label class="form-label">ID набора анимаций</label>
+              <input type="text" class="form-input" id="inputAnimsetId" readonly style="opacity: 0.7;">
+            </div>
+
+            <div class="section-title" style="margin-top: 14px;">Параметры сетки спрайтов [sprite]</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Размер кадра (px)</label>
+                <input type="number" class="form-input" id="inputFrameSize" value="64" min="16" max="512" step="16">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Масштаб (%)</label>
+                <input type="number" class="form-input" id="inputScalePct" value="400" min="100" max="800" step="50">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Базовая частота (FPS)</label>
+                <input type="number" class="form-input" id="inputFpsMilli" value="10" min="1" max="60" step="1">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Смещение сидения (px)</label>
+                <input type="number" class="form-input" id="inputSeatOffset" value="0" min="-100" max="100">
+              </div>
+            </div>
+            
+            <div style="margin-top: 14px; display: flex; justify-content: flex-end;">
+              <button class="btn btn-danger btn-sm" id="btnDeleteChar" style="display: none;">
+                Удалить персонажа
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Spritesheets -->
+        <div class="tab-content" id="tab-sprites">
+          <div id="spritesCharBanner" class="char-context-banner"></div>
+          <div class="section-card" id="cardSpriteUpload">
+            <div class="section-title">Загрузить новый спрайт (.png)</div>
+            <div class="dropzone" id="spriteDropzone">
+              <div class="dropzone-icon">📥</div>
+              <div class="dropzone-text">Перетащите сюда файл .png или кликните для выбора</div>
+              <input type="file" id="fileInput" accept="image/png" style="display: none;">
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-title">
+              <span>Доступные спрайт-листы</span>
+              <span id="spriteCountBadge" class="badge badge-user">0</span>
+            </div>
+            <div class="sprite-list" id="spriteList">
+              <!-- Loaded dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Clips -->
+        <div class="tab-content" id="tab-clips">
+          <div id="clipsCharBanner" class="char-context-banner"></div>
+          <div class="section-card">
+            <div class="section-title">
+              <span>Анимационные клипы</span>
+              <button class="btn btn-sm btn-primary" id="btnAddClipBtn">+ Добавить клип</button>
+            </div>
+            <div id="clipsList">
+              <!-- Loaded dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: States -->
+        <div class="tab-content" id="tab-states">
+          <div id="statesCharBanner" class="char-context-banner"></div>
+          <div class="section-card">
+            <div class="section-title">
+              <span>Состояния и триггеры (State Machine)</span>
+              <button class="btn btn-sm btn-primary" id="btnAddStateBtn">+ Добавить состояние</button>
+            </div>
+            <div style="font-size: 11px; color: var(--color-text-muted); margin-bottom: 12px; line-height: 1.4;">
+              Настройте, в какой момент проигрывается анимация (триггеры Astra), и связывайте анимации в цепочки (например: <b>вход стоя ➔ лёжа</b>, затем <b>сон</b>, затем <b>выход / подъём</b>).
+            </div>
+            <div id="statesList">
+              <!-- Loaded dynamically -->
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Viewport -->
+      <main class="panel-right">
+        <!-- Viewport Toolbar -->
+        <div class="viewport-toolbar">
+          <div class="viewport-tools">
+            <span style="font-weight: 600; font-size: 13px;" id="playingClipTitle">idle</span>
+            <span class="badge badge-user" id="playingResolutionBadge">64x64</span>
+            <label class="tool-toggle">
+              <input type="checkbox" id="toggleGrid" checked>
+              <span>Сетка</span>
+            </label>
+            <label class="tool-toggle">
+              <input type="checkbox" id="toggleSeatLine" checked>
+              <span>Линия сидения</span>
+            </label>
+            <label class="tool-toggle">
+              <input type="checkbox" id="toggleShadow" checked>
+              <span>Тень</span>
+            </label>
+          </div>
+
+          <div class="viewport-tools">
+            <span style="font-size: 11px; color: var(--color-text-muted);">Зум:</span>
+            <button class="btn btn-sm zoom-btn" data-zoom="2">2x</button>
+            <button class="btn btn-sm zoom-btn active" data-zoom="4">4x</button>
+            <button class="btn btn-sm zoom-btn" data-zoom="6">6x</button>
+          </div>
+        </div>
+
+        <!-- Central Interactive Canvas -->
+        <div class="canvas-viewport" id="canvasContainer">
+          <canvas id="previewCanvas" width="256" height="256"></canvas>
+          <div class="seat-indicator" id="seatIndicator">
+            <span id="seatIndicatorLabel">Seat: 52px</span>
+          </div>
+        </div>
+
+        <!-- Quick State Triggers (Astra companion testing) -->
+        <div class="state-trigger-bar">
+          <span class="state-trigger-label">Тест:</span>
+          <div class="state-trigger-scroll">
+            <button class="state-trigger-btn active" data-state="idle">Idle</button>
+            <button class="state-trigger-btn" data-state="sit">Sit</button>
+            <button class="state-trigger-btn" data-state="drag">Drag/Fly</button>
+            <button class="state-trigger-btn" data-state="sit_walk">Walk</button>
+            <button class="state-trigger-btn" data-state="greet">Greet</button>
+            <button class="state-trigger-btn" data-state="sleep">Sleep</button>
+            <button class="state-trigger-btn" data-state="action">Action</button>
+            <button class="state-trigger-btn" data-state="dance_slow">Dance Slow</button>
+            <button class="state-trigger-btn" data-state="dance_fast">Dance Fast</button>
+            <button class="state-trigger-btn" data-state="reminder">Reminder</button>
+            <button class="state-trigger-btn" data-state="heart_cheer" style="border-color: #ec4899; color: #f472b6 !important;">💖 Heart Cheer</button>
+            <button class="state-trigger-btn" data-state="rain_in" style="border-color: #3b82f6; color: #93c5fd !important;">☔ Rain In</button>
+            <button class="state-trigger-btn" data-state="rain_idle" style="border-color: #3b82f6; color: #93c5fd !important;">🌧️ Rain Idle</button>
+            <button class="state-trigger-btn" data-state="rain_sit" style="border-color: #3b82f6; color: #93c5fd !important;">🌧️ Rain Sit</button>
+          </div>
+          <div class="state-trigger-desktop-wrap">
+            <button class="btn btn-sm" id="btnTriggerActiveOnDesktop" style="background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; color: #6ee7b7; padding: 4px 9px; font-size: 11px; font-weight: 600; white-space: nowrap;" title="Проиграть выбранное состояние на компаньоне на рабочем столе">
+              🖥️ На рабочий стол
+            </button>
+          </div>
+        </div>
+
+        <!-- Playback Scrubber Bar -->
+        <div class="playback-bar">
+          <div class="playback-controls">
+            <button class="playback-btn" id="btnPrevFrame" title="Предыдущий кадр">⏮</button>
+            <button class="playback-btn" id="btnPlayPause" title="Воспроизведение / Пауза">⏸</button>
+            <button class="playback-btn" id="btnNextFrame" title="Следующий кадр">⏭</button>
+          </div>
+
+          <div class="timeline-slider">
+            <span class="frame-counter" id="frameCounter">Кадр 1 / 1</span>
+            <input type="range" class="timeline-range" id="frameScrubber" min="0" max="0" value="0">
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="font-size: 11px; color: var(--color-text-muted);">Скорость:</span>
+            <select class="form-select" id="selectSpeed" style="width: 80px; padding: 3px 6px;">
+              <option value="0.5">0.5x</option>
+              <option value="1.0" selected>1.0x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2.0">2.0x</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Bottom Spritesheet Inspector -->
+        <div class="sheet-inspector">
+          <div class="sheet-header">
+            <span>Спрайт-лист целиком (текущий кадр подсвечен рамкой):</span>
+            <span id="sheetDimensionsLabel">64x64</span>
+          </div>
+          <div style="overflow-x: auto; padding-bottom: 4px;">
+            <canvas id="sheetCanvas" width="64" height="64"></canvas>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- In-App Clone Nayu Modal Dialog -->
+    <div class="modal-overlay" id="cloneModal" style="display: none;">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title">✨ Клонировать 2D Nayu</div>
+          <button class="modal-close-btn" id="btnCloseCloneModal" title="Закрыть">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-hint">
+            Будет создан независимый кастомный 2D-персонаж со всеми 26 оригинальными спрайтами, 16 анимационными клипами и 17 состояниями Astra, готовыми к редактированию и замене.
+          </p>
+          <div class="form-group">
+            <label class="form-label">Имя персонажа</label>
+            <input type="text" class="form-input" id="cloneCharName" value="Nayu (Кастомная)" placeholder="Например: Ася (2D)">
+          </div>
+          <div class="form-group">
+            <label class="form-label">ID персонажа (латиница, цифры, дефис)</label>
+            <input type="text" class="form-input" id="cloneCharId" value="nayu-custom" placeholder="nayu-custom">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="btnCancelClone">Отмена</button>
+          <button class="btn btn-primary" id="btnConfirmClone">Создать персонажа</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- In-App Add/Edit Clip Modal Dialog -->
+    <div class="modal-overlay" id="clipModal" style="display: none;">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title">🎬 Создать анимационный клип</div>
+          <button class="modal-close-btn" id="btnCloseClipModal" title="Закрыть">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">Название клипа (латиница)</label>
+            <input type="text" class="form-input" id="clipNameInput" placeholder="например, cheer, wave, jump">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Спрайт-лист</label>
+            <select class="form-select" id="clipFileSelect"></select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Частота (FPS)</label>
+              <input type="number" class="form-input" id="clipFpsInput" value="8.0" min="1" max="60" step="0.5">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Линия сидения (Seat px)</label>
+              <input type="number" class="form-input" id="clipSeatInput" value="52" min="0" max="256">
+            </div>
+          </div>
+          <div class="form-group" style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
+            <input type="checkbox" id="clipLoopsInput" checked style="width: auto;">
+            <label for="clipLoopsInput" class="form-label" style="margin: 0; cursor: pointer; color: #f8fafc;">Зациклить воспроизведение (loops = true)</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="btnCancelClip">Отмена</button>
+          <button class="btn btn-primary" id="btnConfirmAddClip">Добавить клип</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- State Mode Choice Modal (Quick vs Advanced) -->
+    <div class="modal-overlay" id="stateChoiceModal" style="display: none;">
+      <div class="modal-card" style="max-width: 600px;">
+        <div class="modal-header">
+          <div class="modal-title" id="stateChoiceModalTitle">⚙️ Настройка состояния</div>
+          <button class="modal-close-btn" id="btnCloseChoiceModal" title="Закрыть">&times;</button>
+        </div>
+        <div class="modal-body" style="padding: 16px 20px;">
+          <p style="font-size: 12px; color: var(--color-text-muted); margin-bottom: 12px; line-height: 1.4;">
+            Выберите способ настройки этого состояния. Вы сможете легко переключаться между ними в любой момент:
+          </p>
+
+          <div class="choice-cards-container">
+            <!-- Option 1: Quick Setup -->
+            <div class="mode-choice-card featured" id="btnPickQuickSetup">
+              <div class="choice-badge">Рекомендуется</div>
+              <div class="choice-icon">⚡</div>
+              <div class="choice-title">Быстрая настройка</div>
+              <div class="choice-desc">Простой и наглядный режим без лишних технических графов.</div>
+              <ul class="choice-features">
+                <li><span class="check">✓</span> Связка движения (вход ➔ действие ➔ выход)</li>
+                <li><span class="check">✓</span> Понятные галочки жизненных ситуаций</li>
+                <li><span class="check">✓</span> Автоматический возврат в покой (idle)</li>
+                <li><span class="check">✓</span> Подсказки простыми словами для людей</li>
+              </ul>
+              <button class="btn btn-sm btn-primary" style="width: 100%; margin-top: auto; pointer-events: none;">Выбрать быструю настройку ➔</button>
+            </div>
+
+            <!-- Option 2: Advanced Setup -->
+            <div class="mode-choice-card" id="btnPickAdvancedSetup">
+              <div class="choice-badge" style="background: rgba(148, 163, 184, 0.2); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.3);">Для профи</div>
+              <div class="choice-icon">🛠️</div>
+              <div class="choice-title">Расширенная настройка</div>
+              <div class="choice-desc">Полный контроль графа логики, триггеров и переходов Astra.</div>
+              <ul class="choice-features">
+                <li><span class="check">✓</span> Ручной граф входящих и исходящих переходов</li>
+                <li><span class="check">✓</span> Системные триггеры Windows (тайм-аут, блокировка)</li>
+                <li><span class="check">✓</span> Реакция на настроение и ответы нейросети (AI)</li>
+                <li><span class="check">✓</span> Создание собственных кастомных триггеров</li>
+              </ul>
+              <button class="btn btn-sm btn-secondary" style="width: 100%; margin-top: auto; pointer-events: none;">Открыть расширенный режим ➔</button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer" style="justify-content: flex-end; padding: 10px 20px;">
+          <button class="btn btn-sm btn-secondary" id="btnCancelChoiceModal">Отмена</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick State Setup Modal -->
+    <div class="modal-overlay" id="quickStateModal" style="display: none;">
+      <div class="modal-card modal-lg" style="max-width: 680px;">
+        <div class="modal-header">
+          <div class="modal-title" id="quickStateModalTitle">⚡ Быстрая настройка состояния</div>
+          <button class="modal-close-btn" id="btnCloseQuickStateModal" title="Закрыть">&times;</button>
+        </div>
+
+        <div class="modal-body" style="max-height: 72vh; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 14px;">
+          <input type="hidden" id="quickStateOrigNameInput">
+
+          <!-- Section 1: Name -->
+          <div class="modal-section-card">
+            <div class="form-group" style="margin: 0;">
+              <label class="form-label" for="quickStateNameInput" style="font-weight: 600; font-size: 12px; color: #f8fafc;">
+                Имя действия / состояния (латиница):
+              </label>
+              <div style="display: flex; gap: 10px; align-items: center; margin-top: 4px;">
+                <input type="text" class="form-input" id="quickStateNameInput" placeholder="например: sleep, dance, cheer, greet" style="flex: 1;">
+                <span style="font-size: 11px; color: var(--color-text-muted);">Системное имя состояния в Astra</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Motion Sequence -->
+          <div class="modal-section-card">
+            <div class="section-title" style="font-size: 12px; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
+              <span>🎬 1. Связка анимаций (Цепочка движения)</span>
+            </div>
+            <div style="font-size: 11px; color: var(--color-text-muted); margin-bottom: 10px;">
+              Как персонаж входит в действие, что делает и как выходит (например: сначала ложится ➔ затем спит ➔ затем встаёт):
+            </div>
+
+            <div class="sequence-grid" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+              <!-- Intro -->
+              <div class="seq-card-box">
+                <div class="seq-card-title intro-title">🏁 1. Вход (Intro)</div>
+                <div style="font-size: 10px; color: var(--color-text-muted); margin-bottom: 6px;">1 раз перед стартом</div>
+                <select class="form-select" id="quickStateStartSelect" style="font-size: 11px;">
+                  <option value="">(Без анимации входа)</option>
+                </select>
+                <div style="font-size: 9px; color: #94a3b8; margin-top: 4px;">например: <b>sleep_in</b> (ложится)</div>
+              </div>
+
+              <!-- Main -->
+              <div class="seq-card-box main-box">
+                <div class="seq-card-title main-title">⭐ 2. Основное действие</div>
+                <div style="font-size: 10px; color: var(--color-text-muted); margin-bottom: 6px;">Главный клип</div>
+                <select class="form-select" id="quickStateClipSelect" style="font-size: 11px; font-weight: 600;">
+                  <!-- dynamically filled -->
+                </select>
+                <label style="margin-top: 6px; display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 11px; color: #f1f5f9;">
+                  <input type="checkbox" id="quickStateLoopInput" checked style="width: auto;">
+                  <span>Повторять непрерывно (loop)</span>
+                </label>
+              </div>
+
+              <!-- Outro -->
+              <div class="seq-card-box">
+                <div class="seq-card-title outro-title">🏁 3. Выход (Outro)</div>
+                <div style="font-size: 10px; color: var(--color-text-muted); margin-bottom: 6px;">1 раз при завершении</div>
+                <select class="form-select" id="quickStateEndSelect" style="font-size: 11px;">
+                  <option value="">(Без анимации выхода)</option>
+                </select>
+                <div style="font-size: 9px; color: #94a3b8; margin-top: 4px;">например: <b>sleep_out</b> (встаёт)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 3: Simple Trigger Checkboxes -->
+          <div class="modal-section-card">
+            <div class="section-title" style="font-size: 12px; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
+              <span>⚡ 2. Когда персонаж должен это делать? (Триггеры запуска)</span>
+            </div>
+            <div style="font-size: 11px; color: var(--color-text-muted); margin-bottom: 10px;">
+              Отметьте ситуации, при наступлении которых персонаж переключится в эту анимацию:
+            </div>
+
+            <div class="quick-trigger-grid">
+              <label class="quick-trigger-tile" id="tile_dragged">
+                <input type="checkbox" id="qtrig_dragged">
+                <div class="quick-tile-content">
+                  <div class="quick-tile-title">🖱️ Перетягивание мышью (dragged)</div>
+                  <div class="quick-tile-desc">Когда вы зажали персонажа курсором и несёте по экрану</div>
+                </div>
+              </label>
+
+              <label class="quick-trigger-tile" id="tile_idle_timeout">
+                <input type="checkbox" id="qtrig_idle_timeout">
+                <div class="quick-tile-content">
+                  <div class="quick-tile-title">⏳ Бездействие за ПК (idle_timeout)</div>
+                  <div class="quick-tile-desc">Когда за компьютером долго нет активности (сон / отдых)</div>
+                </div>
+              </label>
+
+              <label class="quick-trigger-tile" id="tile_launched">
+                <input type="checkbox" id="qtrig_launched">
+                <div class="quick-tile-content">
+                  <div class="quick-tile-title">🚀 Запуск Astra / Windows (launched)</div>
+                  <div class="quick-tile-desc">1 раз при старте программы (приветствие, взмах рукой)</div>
+                </div>
+              </label>
+
+              <label class="quick-trigger-tile" id="tile_action_start">
+                <input type="checkbox" id="qtrig_action_start">
+                <div class="quick-tile-content">
+                  <div class="quick-tile-title">💬 Нейросеть отвечает (action_start)</div>
+                  <div class="quick-tile-desc">Во время ответа ассистента или выполнения задачи</div>
+                </div>
+              </label>
+
+              <label class="quick-trigger-tile" id="tile_action_end">
+                <input type="checkbox" id="qtrig_action_end">
+                <div class="quick-tile-content">
+                  <div class="quick-tile-title">🏁 Конец ответа ИИ (action_end)</div>
+                  <div class="quick-tile-desc">Когда ассистент закончил говорить или думать</div>
+                </div>
+              </label>
+
+              <label class="quick-trigger-tile" id="tile_head_stroke_start">
+                <input type="checkbox" id="qtrig_head_stroke_start">
+                <div class="quick-tile-content">
+                  <div class="quick-tile-title">🖐️ Погладить по голове (head_stroke_start)</div>
+                  <div class="quick-tile-desc">Погладьте персонажа курсором по голове (ласка / похвала)</div>
+                </div>
+              </label>
+
+              <label class="quick-trigger-tile" id="tile_heart_cheer">
+                <input type="checkbox" id="qtrig_heart_cheer">
+                <div class="quick-tile-content">
+                  <div class="quick-tile-title">💖 Похвала / радость (heart_cheer)</div>
+                  <div class="quick-tile-desc">Сигнал похвалы из автоматизаций Astra или горячих клавиш</div>
+                </div>
+              </label>
+
+              <label class="quick-trigger-tile" id="tile_sit">
+                <input type="checkbox" id="qtrig_sit">
+                <div class="quick-tile-content">
+                  <div class="quick-tile-title">🪟 Посадка на край окна (sit)</div>
+                  <div class="quick-tile-desc">Когда персонаж сел на верхнюю рамку открытого окна</div>
+                </div>
+              </label>
+
+              <label class="quick-trigger-tile" id="tile_right_click">
+                <input type="checkbox" id="qtrig_right_click">
+                <div class="quick-tile-content">
+                  <div class="quick-tile-title">🖱️ Правый клик мыши (right_click)</div>
+                  <div class="quick-tile-desc">Клик правой кнопкой мыши по персонажу</div>
+                </div>
+              </label>
+
+              <label class="quick-trigger-tile" id="tile_music_fast">
+                <input type="checkbox" id="qtrig_music_fast">
+                <div class="quick-tile-content">
+                  <div class="quick-tile-title">⚡ Быстрая музыка (music_fast)</div>
+                  <div class="quick-tile-desc">Когда играет ритмичная энергичная музыка (быстрый танец)</div>
+                </div>
+              </label>
+
+              <label class="quick-trigger-tile" id="tile_music_slow">
+                <input type="checkbox" id="qtrig_music_slow">
+                <div class="quick-tile-content">
+                  <div class="quick-tile-title">🎶 Спокойная музыка (music_slow)</div>
+                  <div class="quick-tile-desc">Когда играет спокойная плавная музыка (медленный танец)</div>
+                </div>
+              </label>
+
+              <label class="quick-trigger-tile" id="tile_reminder_start">
+                <input type="checkbox" id="qtrig_reminder_start">
+                <div class="quick-tile-content">
+                  <div class="quick-tile-title">⏰ Напоминание (reminder_start)</div>
+                  <div class="quick-tile-desc">Когда сработал таймер или задача от ассистента</div>
+                </div>
+              </label>
+
+              <label class="quick-trigger-tile" id="tile_walk_start">
+                <input type="checkbox" id="qtrig_walk_start">
+                <div class="quick-tile-content">
+                  <div class="quick-tile-title">🚶 Прогулка по окну (walk_start)</div>
+                  <div class="quick-tile-desc">Когда персонаж решает пройтись по границе окна</div>
+                </div>
+              </label>
+            </div>
+
+            <!-- Custom trigger in quick mode -->
+            <div style="margin-top: 10px; background: rgba(0, 0, 0, 0.25); border: 1px dashed rgba(255, 255, 255, 0.15); border-radius: 8px; padding: 8px 12px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                <div style="font-size: 11px; font-weight: 600; color: #f8fafc;">
+                  ➕ Свой дополнительный триггер (необязательно):
+                </div>
+                <button type="button" class="btn btn-sm" id="btnOpenTriggerGuideQuick" style="font-size: 10px; padding: 3px 8px; background: rgba(99, 102, 241, 0.15); border: 1px solid #6366f1; color: #a5b4fc; font-weight: 600;">
+                  📖 Инструкция по триггерам (по пунктам)
+                </button>
+              </div>
+              <input type="text" class="form-input" id="quickCustomTriggerInput" placeholder="например: coffee_break, dance_rock, my_event" style="font-size: 11px;">
+              <div style="font-size: 10px; color: var(--color-text-muted); margin-top: 4px;">
+                Любое пользовательское событие, которое можно привязать к фразе в чате или горячей клавише в Astra.
+              </div>
+            </div>
+
+            <div style="margin-top: 8px; font-size: 10px; color: #94a3b8; display: flex; align-items: center; gap: 6px;">
+              <span>ℹ️</span> <span>Все системные переходы и автоматический возврат в покой (при клике, завершении клипа или отпускании мыши) будут настроены автоматически.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; flex-wrap: wrap; gap: 8px;">
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <button class="btn btn-sm btn-screen-cue" id="btnTestOnDesktopInQuickModal" type="button" style="padding: 6px 12px; font-weight: 600;" title="Проиграть состояние на живом компаньоне на рабочем столе">
+              <span>🖥️</span> На экране ПК
+            </button>
+            <button class="btn btn-sm" id="btnSwitchToAdvancedFromQuick" type="button" style="border: 1px solid rgba(255,255,255,0.15); color: #cbd5e1; background: transparent; font-size: 11px; padding: 5px 10px;">
+              🛠️ Расширенный режим ➔
+            </button>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn btn-sm btn-secondary" id="btnCancelQuickStateModal" type="button" style="padding: 6px 14px;">Отмена</button>
+            <button class="btn btn-sm btn-success" id="btnSaveQuickStateModal" type="button" style="padding: 6px 16px; font-weight: 600;">💾 Сохранить</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- State Config Modal (Advanced / Sequences & Triggers) -->
+    <div class="modal-overlay" id="stateModal" style="display: none;">
+      <div class="modal-card modal-lg">
+        <div class="modal-header">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <div class="modal-title" id="stateModalTitle">🛠️ Расширенная настройка состояния</div>
+            <button class="btn btn-sm" id="btnSwitchToQuickFromAdvanced" type="button" style="font-size: 10px; padding: 3px 8px; background: rgba(99, 102, 241, 0.15); border: 1px solid #6366f1; color: #a5b4fc;">
+              ⚡ Переключиться в быстрый режим
+            </button>
+          </div>
+          <button class="modal-close-btn" id="btnCloseStateModal" title="Закрыть">&times;</button>
+        </div>
+        
+        <div class="modal-body" style="max-height: 72vh; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 14px;">
+          <input type="hidden" id="stateOrigNameInput">
+          
+          <!-- Section 1: State ID & Mood Filter -->
+          <div class="modal-section-card">
+            <div class="form-group" style="margin: 0;">
+              <label class="form-label" for="stateNameInput" style="font-weight: 600; font-size: 12px; color: #f8fafc;">Имя состояния (латиница):</label>
+              <input type="text" class="form-input" id="stateNameInput" placeholder="например: jump, wave, cheer, sleep, dance" style="margin-top: 4px;">
+              <div style="font-size: 11px; color: var(--color-text-muted); margin-top: 4px;">
+                Уникальный идентификатор состояния в графе анимаций (например: <code>jump</code>, <code>wave</code>, <code>cheer</code>).
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Motion Sequence (Intro -> Main -> Outro) -->
+          <div class="modal-section-card">
+            <div class="section-title" style="font-size: 12px; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
+              <span>🎬 1. Связка анимаций (Цепочка движения)</span>
+            </div>
+            <div style="font-size: 11px; color: var(--color-text-muted); margin-bottom: 10px;">
+              Позволяет настроить плавный переход (например: сначала ложится ➔ затем спит ➔ затем встаёт):
+            </div>
+
+            <div class="sequence-grid" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+              <!-- Step 1: Intro -->
+              <div class="seq-card-box">
+                <div class="seq-card-title intro-title">🏁 1. Вход (Intro)</div>
+                <div style="font-size: 10px; color: var(--color-text-muted); margin-bottom: 6px;">1 раз перед стартом</div>
+                <select class="form-select" id="stateStartSelect" style="font-size: 11px;">
+                  <option value="">(Без анимации входа)</option>
+                </select>
+                <div style="font-size: 9px; color: #94a3b8; margin-top: 4px;">например: <b>sleep_in</b> (ложится)</div>
+              </div>
+
+              <!-- Step 2: Main -->
+              <div class="seq-card-box main-box">
+                <div class="seq-card-title main-title">⭐ 2. Основное действие</div>
+                <div style="font-size: 10px; color: var(--color-text-muted); margin-bottom: 6px;">Главный клип состояния</div>
+                <select class="form-select" id="stateClipSelect" style="font-size: 11px; font-weight: 600;">
+                  <!-- Clips populated dynamically -->
+                </select>
+                <label style="margin-top: 6px; display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 11px; color: #f1f5f9;">
+                  <input type="checkbox" id="stateLoopInput" checked style="width: auto;">
+                  <span>Повторять (цикл)</span>
+                </label>
+              </div>
+
+              <!-- Step 3: Outro -->
+              <div class="seq-card-box">
+                <div class="seq-card-title outro-title">🏁 3. Выход (Outro)</div>
+                <div style="font-size: 10px; color: var(--color-text-muted); margin-bottom: 6px;">1 раз при завершении</div>
+                <select class="form-select" id="stateEndSelect" style="font-size: 11px;">
+                  <option value="">(Без анимации выхода)</option>
+                </select>
+                <div style="font-size: 9px; color: #94a3b8; margin-top: 4px;">например: <b>sleep_out</b> (встаёт)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 3: Interactive Trigger Guide & Explanations -->
+          <div class="guide-box">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-weight: 600; color: #93c5fd; font-size: 12px;">
+                💡 Справочник и создание триггеров: Нейросеть (AI), Windows и свои события
+              </span>
+              <button type="button" class="btn btn-sm" id="btnOpenTriggerGuideAdvanced" style="font-size: 10px; padding: 2px 8px; background: rgba(99, 102, 241, 0.2); border: 1px solid #6366f1; color: #a5b4fc; font-weight: 600;">
+                📖 Инструкция по шагам
+              </button>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px;">
+              <!-- Left: AI & Neural Network -->
+              <div style="background: rgba(0,0,0,0.25); padding: 8px 10px; border-radius: 6px;">
+                <div style="font-weight: 600; color: #c7d2fe; margin-bottom: 4px;">🧠 Реакции нейросети (ИИ):</div>
+                <div style="font-size: 10px; color: #cbd5e1; line-height: 1.4; margin-bottom: 6px;">
+                  События, возникающие при общении с ассистентом Astra:
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 4px;">
+                  <button type="button" class="quick-add-btn" data-trigger="action_start">+ action_start (ИИ говорит/думает)</button>
+                  <button type="button" class="quick-add-btn" data-trigger="action_end">+ action_end (Конец ответа)</button>
+                  <button type="button" class="quick-add-btn" data-trigger="head_stroke_start">+ head_stroke_start (Погладить)</button>
+                  <button type="button" class="quick-add-btn" data-trigger="heart_cheer">+ heart_cheer (Похвала / радость)</button>
+                  <button type="button" class="quick-add-btn" data-trigger="speech_recognized">+ speech_recognized (Слышит голос)</button>
+                </div>
+              </div>
+
+              <!-- Right: Windows System Events -->
+              <div style="background: rgba(0,0,0,0.25); padding: 8px 10px; border-radius: 6px;">
+                <div style="font-weight: 600; color: #6ee7b7; margin-bottom: 4px;">🖥️ Системные события Windows:</div>
+                <div style="font-size: 10px; color: #cbd5e1; line-height: 1.4; margin-bottom: 6px;">
+                  Сигналы от операционной системы и рабочего стола:
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 4px;">
+                  <button type="button" class="quick-add-btn" data-trigger="idle_timeout">+ idle_timeout (Бездействие за ПК)</button>
+                  <button type="button" class="quick-add-btn" data-trigger="launched">+ launched (Запуск Astra / Windows)</button>
+                  <button type="button" class="quick-add-btn" data-trigger="right_click">+ right_click (Правый клик)</button>
+                  <button type="button" class="quick-add-btn" data-trigger="lock_state_changed">+ lock_state_changed (Блокировка Win+L)</button>
+                  <button type="button" class="quick-add-btn" data-trigger="window_focus">+ window_focus (Смена активного окна)</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- How to create custom Windows trigger explanation -->
+            <div style="font-size: 10px; color: #94a3b8; background: rgba(0,0,0,0.2); padding: 6px 10px; border-radius: 6px; line-height: 1.4;">
+              <b>✍️ Как создать свой триггер:</b> Нажмите <i>«+ Добавить триггер запуска»</i>, выберите <i>«Свой триггер...»</i> и введите любое имя (например <code>coffee_break</code> или <code>heart_cheer</code>). В Astra в разделе <i>«Автоматизации»</i> (Automations) или через горячие клавиши привяжите запуск этого события — компаньон на экране мгновенно выполнит эту анимацию!
+            </div>
+          </div>
+
+          <!-- Section 4: Incoming Triggers (When this state starts) -->
+          <div class="modal-section-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+              <div class="section-title" style="font-size: 12px; margin: 0; display: flex; align-items: center; gap: 6px;">
+                <span>⚡ 2. Триггеры запуска (Когда персонаж начинает это действие)</span>
+              </div>
+              <button class="btn btn-sm btn-primary" id="btnAddIncomingTriggerBtn" type="button" style="font-size: 11px; padding: 4px 10px;">
+                + Добавить триггер запуска
+              </button>
+            </div>
+            <div style="font-size: 11px; color: var(--color-text-muted); margin-bottom: 10px;">
+              События в Astra, по наступлению которых персонаж переключается в эту анимацию:
+            </div>
+
+            <div id="stateIncomingTriggersList" style="display: flex; flex-direction: column; gap: 6px;">
+              <!-- Trigger rows populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Section 5: Outgoing Transitions (Where to go next) -->
+          <div class="modal-section-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+              <div class="section-title" style="font-size: 12px; margin: 0; display: flex; align-items: center; gap: 6px;">
+                <span>➔ 3. Переходы при событиях (Куда переключаться дальше)</span>
+              </div>
+              <button class="btn btn-sm btn-primary" id="btnAddTransitionRowBtn" type="button" style="font-size: 11px; padding: 4px 10px;">
+                + Добавить переход
+              </button>
+            </div>
+            <div style="font-size: 11px; color: var(--color-text-muted); margin-bottom: 10px;">
+              Куда переключается персонаж при клике, окончании клипа или других действиях:
+            </div>
+
+            <div id="stateTransitionsList" style="display: flex; flex-direction: column; gap: 6px;">
+              <!-- Outgoing transitions populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; flex-wrap: wrap; gap: 8px;">
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn btn-sm" id="btnTestSequenceInModal" type="button" style="border: 1px solid rgba(99, 102, 241, 0.5); color: #c7d2fe; background: rgba(99, 102, 241, 0.15); padding: 6px 12px; font-weight: 600;" title="Проиграть цепочку Вход → Действие → Выход в превью">
+              <span>▶</span> Тест цепочки
+            </button>
+            <button class="btn btn-sm" id="btnTestOnDesktopInModal" type="button" style="border: 1px solid #10b981; color: #6ee7b7; background: rgba(16, 185, 129, 0.15); padding: 6px 12px; font-weight: 600;" title="Отправить сигнал live-компаньону Astra на рабочем столе">
+              <span>🖥️</span> На экране ПК
+            </button>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn btn-sm btn-secondary" id="btnCancelStateModal" type="button" style="padding: 6px 14px;">Отмена</button>
+            <button class="btn btn-sm btn-success" id="btnSaveStateModal" type="button" style="padding: 6px 16px; font-weight: 600;">💾 Сохранить</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Trigger Guide Modal (Step-by-step instructions) -->
+    <div class="modal-overlay" id="triggerGuideModal" style="display: none; z-index: 10001;">
+      <div class="modal-card modal-lg" style="max-width: 650px;">
+        <div class="modal-header">
+          <div class="modal-title" style="display: flex; align-items: center; gap: 8px;">
+            <span>📖</span> <span>Инструкция: как настроить и запускать триггеры</span>
+          </div>
+          <button class="modal-close-btn" id="btnCloseTriggerGuideModal" title="Закрыть">&times;</button>
+        </div>
+        <div class="modal-body" style="max-height: 70vh; overflow-y: auto; padding: 18px 22px; display: flex; flex-direction: column; gap: 14px; font-size: 12px; line-height: 1.5; color: #e2e8f0;">
+          
+          <!-- Section 1 -->
+          <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 12px 14px;">
+            <div style="font-weight: 700; color: #93c5fd; margin-bottom: 6px; font-size: 13px;">
+              🔹 1. Что такое триггер в Astra?
+            </div>
+            <div>
+              <b>Триггер</b> — это имя события (сигнала), по наступлению которого персонаж на экране переключается в нужное действие. Например: засыпает, танцует, реагирует на ответ нейросети или показывает сердечки.
+            </div>
+          </div>
+
+          <!-- Section 2 -->
+          <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 12px 14px;">
+            <div style="font-weight: 700; color: #86efac; margin-bottom: 6px; font-size: 13px;">
+              🔹 2. Встроенные триггеры (срабатывают автоматически)
+            </div>
+            <div style="color: var(--color-text-muted); margin-bottom: 8px;">
+              Эти события операционная система и Astra отправляют персонажу сами, ничего настраивать не нужно:
+            </div>
+            <ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px;">
+              <li><b>🖐️ head_stroke_start (Погладить по голове):</b> поводите курсором мыши по голове персонажа на экране — он среагирует на ласку и похвалу!</li>
+              <li><b>💬 action_start / action_end:</b> автоматически включается, когда нейросеть Астра отвечает вам в чате или выполняет задачу.</li>
+              <li><b>⏳ idle_timeout (Сон):</b> если отойти от компьютера на пару минут, персонаж сам ляжет спать.</li>
+              <li><b>🖱️ dragged:</b> когда вы зажали персонажа курсором мыши и несёте по экрану.</li>
+              <li><b>🎵 music_fast / music_slow:</b> танцы, которые включаются при воспроизведении музыки.</li>
+              <li><b>⏰ reminder_start:</b> когда срабатывает будильник или напоминание.</li>
+              <li><b>🖱️ right_click:</b> клик правой кнопкой мыши по компаньону.</li>
+            </ul>
+          </div>
+
+          <!-- Section 3 -->
+          <div style="background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.3); border-radius: 8px; padding: 12px 14px;">
+            <div style="font-weight: 700; color: #c7d2fe; margin-bottom: 6px; font-size: 13px;">
+              🔹 3. Как настроить свой триггер (через раздел «Команды» в Astra)
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <div>
+                <b>Шаг 1 в Студии:</b> Выберите или впишите имя триггера (например: <code>heart_cheer</code> или <code>coffee_break</code>) в поле <i>«Свой триггер»</i>. Нажмите кнопку <i>«Сохранить»</i> в карточке, а затем <i>«Сохранить всё»</i> вверху.
+              </div>
+              <div>
+                <b>Шаг 2 в Astra:</b> В верхнем главном меню Astra перейдите во вкладку <b>«Команды»</b> (рядом с «Главная» и «Модель»).
+              </div>
+              <div>
+                <b>Шаг 3 в Редакторе команд:</b> Нажмите иконку <b>«+»</b> в левом списке, чтобы создать новую команду:
+                <ul style="margin: 4px 0 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px;">
+                  <li><b>Триггер запуска:</b> выберите узел <b>«💬 Текстовая фраза»</b> (впишите ваши фразы, например <i>«спасибо», «молодец», «перерыв»</i>) ИЛИ узел <b>«⌨️ Сочетание клавиш»</b> (например, <code>Ctrl+Alt+H</code>).</li>
+                  <li><b>Действие:</b> нажмите <i>«+ Узлы»</i>, выберите действие вызова компаньона (или выполнение скрипта с триггером <code>heart_cheer</code>).</li>
+                </ul>
+              </div>
+              <div>
+                <b>Шаг 4:</b> Также нейросеть Astra теперь понимает ваши благодарности и эмоции <b>самостоятельно</b> (через встроенный AI-инструмент управления настроением) даже без ручного создания команд!
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 4 -->
+          <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 8px; padding: 10px 14px; font-size: 11px; color: #a7f3d0;">
+            <b>💡 Быстрый тест в любой момент:</b> В окне каждого состояния есть кнопка <b>«🖥️ На экране ПК»</b> — нажмите её, чтобы мгновенно проверить анимацию прямо на живом компаньоне на рабочем столе!
+          </div>
+
+        </div>
+        <div class="modal-footer" style="justify-content: flex-end; padding: 10px 20px;">
+          <button class="btn btn-sm btn-primary" id="btnOkTriggerGuideModal" type="button" style="padding: 6px 18px;">Понятно</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- PIXEL ANIMATOR PRO — FULL-FEATURED PIXEL STUDIO WORKSPACE       -->
+    <!-- ============================================================== -->
+    <div id="pixelStudioView" class="pixel-studio-view">
+      <!-- Top Header -->
+      <header class="ps-header">
+        <div class="ps-header-left">
+          <button class="ps-btn" id="btnExitPixelStudio" title="Вернуться в 2D Companion Studio">
+            <span>←</span> Назад в Студию
+          </button>
+          <div style="display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 14px; color: #f8fafc; margin-left: 6px;">
+            <span>🎨</span>
+            <span>Pixel Animator Pro</span>
+            <span class="badge-pro">STUDIO</span>
+          </div>
+        </div>
+
+        <div class="ps-header-center">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="font-size: 11px; color: #94a3b8; font-weight: 600;">Клип:</span>
+            <select id="psClipDropdown" class="ps-btn" style="height: 32px; background: rgba(0, 0, 0, 0.4); border-color: rgba(255, 255, 255, 0.15); max-width: 170px;">
+              <option value="">-- Новый клип --</option>
+            </select>
+            <input type="text" id="psClipNameInput" placeholder="Имя анимации..." value="rain_sit" style="height: 30px; width: 140px; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 6px; padding: 0 8px; color: #fff; font-size: 12px; font-family: monospace; outline: none;">
+          </div>
+        </div>
+
+        <div class="ps-header-right">
+          <button class="ps-btn ps-btn-primary" id="btnPsSaveAstra" title="Собрать кадры в спрайтшит и сохранить в текущего персонажа">
+            <span>💾</span> Сохранить в персонажа
+          </button>
+          <button class="ps-btn" id="btnPsTestDesktop" style="background: rgba(99, 102, 241, 0.2); border-color: rgba(99, 102, 241, 0.4); color: #c7d2fe;" title="Мгновенно воспроизвести на живом компаньоне на рабочем столе Windows">
+            <span>🖥️</span> Тест на экране
+          </button>
+          <button class="ps-btn" id="btnPsExportGif" title="Экспортировать анимацию в анимированный GIF">
+            <span>🎞️</span> GIF
+          </button>
+          <button class="ps-btn" id="btnPsExportPng" title="Экспортировать спрайтшит в PNG">
+            <span>📦</span> PNG Спрайтшит
+          </button>
+        </div>
+      </header>
+
+      <!-- Secondary Toolbar -->
+      <div class="ps-toolbar-row">
+        <!-- Canvas Sizes -->
+        <div class="ps-toolbar-group">
+          <span class="ps-toolbar-label">Холст:</span>
+          <div class="ps-size-selector">
+            <button class="ps-size-btn" data-size="8">8x8</button>
+            <button class="ps-size-btn" data-size="16">16x16</button>
+            <button class="ps-size-btn" data-size="32">32x32</button>
+            <button class="ps-size-btn active" data-size="64">64x64</button>
+          </div>
+        </div>
+
+        <!-- Tool Selection -->
+        <div class="ps-toolbar-group ps-tools-wrap">
+          <button class="ps-tool-btn active" data-tool="pencil" title="Карандаш 1px [B]">
+            <span>✏️</span> 1px
+          </button>
+          <button class="ps-tool-btn" data-tool="brush2" title="Кисть 2x2 px">
+            <span>🖌️</span> 2x2
+          </button>
+          <button class="ps-tool-btn" data-tool="line" title="Линия [L]">
+            <span>📏</span> Линия
+          </button>
+          <button class="ps-tool-btn" data-tool="rect" title="Контур прямоугольника">
+            <span>⬜</span> Прям.
+          </button>
+          <button class="ps-tool-btn" data-tool="rect_fill" title="Залитый прямоугольник">
+            <span>⏹️</span> Зал.Пр.
+          </button>
+          <button class="ps-tool-btn" data-tool="circle" title="Контур круга">
+            <span>⚪</span> Круг
+          </button>
+          <button class="ps-tool-btn" data-tool="circle_fill" title="Залитый круг">
+            <span>🔘</span> Зал.Кр.
+          </button>
+          <button class="ps-tool-btn" data-tool="eraser" title="Ластик [E] / ПКМ">
+            <span>🧹</span> Ластик
+          </button>
+          <button class="ps-tool-btn" data-tool="bucket" title="Заливка (Ведро) [G] / Shift+Клик">
+            <span>🪣</span> Заливка
+          </button>
+          <button class="ps-tool-btn" data-tool="picker" title="Пипетка [I]">
+            <span>💉</span> Пипетка
+          </button>
+          <button class="ps-tool-btn" data-tool="shade_dark" title="Затемнить пиксель (-15%)">
+            <span>🌑</span> Тень
+          </button>
+          <button class="ps-tool-btn" data-tool="shade_light" title="Осветлить пиксель (+15%)">
+            <span>🌕</span> Блик
+          </button>
+        </div>
+
+        <!-- Symmetry, Guides & History -->
+        <div class="ps-toolbar-group ps-options-wrap">
+          <label class="ps-checkbox-label" title="Симметричное рисование по горизонтали">
+            <input type="checkbox" id="chkMirrorX"> Зерк. X
+          </label>
+          <label class="ps-checkbox-label" title="Симметричное рисование по вертикали">
+            <input type="checkbox" id="chkMirrorY"> Зерк. Y
+          </label>
+          <label class="ps-checkbox-label" title="Показывать пиксельную сетку">
+            <input type="checkbox" id="chkShowGrid" checked> Сетка
+          </label>
+          <label class="ps-checkbox-label" title="Линия сидения компаньона (Seat)">
+            <input type="checkbox" id="chkSeatGuide" checked> Seat
+          </label>
+          <label class="ps-checkbox-label" title="Калька: полупрозрачный предыдущий кадр">
+            <input type="checkbox" id="chkOnionSkin" checked> Калька
+          </label>
+
+          <div class="ps-divider"></div>
+
+          <button class="ps-btn" id="btnPsUndo" title="Отмена действия [Ctrl+Z]" style="padding: 0 8px;">
+            ↺
+          </button>
+          <button class="ps-btn" id="btnPsRedo" title="Повтор действия [Ctrl+Y]" style="padding: 0 8px;">
+            ↻
+          </button>
+          <button class="ps-btn" id="btnPsClear" title="Очистить текущий кадр" style="color: #f87171; border-color: rgba(239, 68, 68, 0.3);">
+            🗑️ Очистить
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Workspace -->
+      <div class="ps-workspace">
+        <!-- Canvas Viewport -->
+        <div class="ps-canvas-viewport">
+          <div class="ps-canvas-scroll-container" id="psScrollContainer">
+            <div class="ps-canvas-wrap" id="psCanvasWrap">
+              <canvas id="psOnionCanvas" class="ps-onion-layer"></canvas>
+              <canvas id="psMainCanvas" class="ps-canvas-layer"></canvas>
+              <canvas id="psGuideCanvas" class="ps-guide-overlay"></canvas>
+            </div>
+          </div>
+
+          <!-- Floating Zoom Controls -->
+          <div class="ps-floating-controls">
+            <span>Зум:</span>
+            <button id="btnPsZoomOut" title="Уменьшить [Ctrl+Колесико]">-</button>
+            <button id="btnPsZoomReset" title="Подогнать по окну" style="width: auto; padding: 0 7px; border-radius: 12px; font-size: 10px;"><span id="psZoomValueText">800%</span></button>
+            <button id="btnPsZoomIn" title="Увеличить [Ctrl+Колесико]">+</button>
+            <span style="font-size: 10px; color: #64748b; margin-left: 2px;">Ctrl+Колесико</span>
+          </div>
+
+          <!-- Status Bar -->
+          <div class="ps-status-bar" id="psStatusCoords">
+            X: 0, Y: 0 | Кадр: 1/1 | 64x64 px
+          </div>
+        </div>
+
+        <!-- Right Sidebar -->
+        <aside class="ps-sidebar">
+          <!-- Card 1: Colors & Palettes -->
+          <div class="ps-card">
+            <div class="ps-card-title">
+              <span>🎨 Цвета и Палитры</span>
+            </div>
+            
+            <div class="ps-color-active-row">
+              <div class="ps-color-swatch-large" id="psColorSwatchLarge" title="Нажмите для вызова системной палитры" style="background: #e43b44;">
+                <input type="color" id="psNativeColorInput" value="#e43b44">
+              </div>
+              <input type="text" class="ps-hex-input" id="psHexInput" value="#e43b44" maxlength="7" spellcheck="false" title="Hex код цвета">
+            </div>
+
+            <!-- Palette switcher tabs -->
+            <div class="ps-palette-tabs" id="psPaletteTabs">
+              <!-- Rendered via JS -->
+            </div>
+
+            <!-- Palette swatches -->
+            <div class="ps-swatches-grid" id="psSwatchesGrid">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+
+          <!-- Card 2: Stencils / Stamps (Трафареты) -->
+          <div class="ps-card">
+            <div class="ps-card-title">
+              <span>📐 Трафареты и Штампы</span>
+              <span style="font-size: 10px; font-weight: normal; color: #64748b;">Кликните и штампуйте</span>
+            </div>
+            <div class="ps-stencils-grid" id="psStencilsGrid">
+              <!-- Rendered via JS: Heart, Star, Umbrella, Raindrop, Splash, Sparkle, Tear, Cat, Bow, Sword, Nayu Eye, Ahoge -->
+            </div>
+          </div>
+
+          <!-- Card 3: Live Animation Preview -->
+          <div class="ps-card">
+            <div class="ps-card-title">
+              <span>🎞️ Живой плеер анимации</span>
+              <span style="font-size: 10px; font-weight: normal; color: #2dd4bf;" id="psPreviewStatus">Зациклено</span>
+            </div>
+            
+            <div class="ps-preview-row">
+              <div class="ps-preview-box">
+                <canvas id="psPreviewCanvas" class="ps-preview-canvas" width="64" height="64"></canvas>
+              </div>
+              
+              <div class="ps-preview-controls">
+                <div style="display: flex; gap: 4px;">
+                  <button class="ps-btn" id="btnPsPrevFrame" title="Предыдущий кадр" style="flex: 1; justify-content: center;">⏮</button>
+                  <button class="ps-btn ps-btn-primary" id="btnPsPlayPause" title="Старт / Пауза [Пробел]" style="flex: 2; justify-content: center;">▶ Старт</button>
+                  <button class="ps-btn" id="btnPsNextFrame" title="Следующий кадр" style="flex: 1; justify-content: center;">⏭</button>
+                </div>
+                
+                <div class="ps-fps-row">
+                  <span>Скорость: <b id="psFpsValueText">8</b> FPS</span>
+                  <span style="font-size: 10px; color: #64748b;">(кадров в сек.)</span>
+                </div>
+                <input type="range" class="ps-slider" id="psFpsSlider" min="1" max="30" value="8">
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick shortcuts guide in sidebar -->
+          <div style="font-size: 10px; color: #64748b; line-height: 1.5; padding: 4px 6px; background: rgba(0, 0, 0, 0.2); border-radius: 6px;">
+            <b>Горячие клавиши:</b><br>
+            [B] Карандаш · [E] Ластик · [G] Заливка · [I] Пипетка · [L] Линия<br>
+            [Пробел] Старт/Стоп · [Ctrl+Z] Отмена · [Ctrl+Y] Повтор<br>
+            ПКМ: Быстрый ластик · Shift+Клик: Заливка
+          </div>
+        </aside>
+      </div>
+
+      <!-- Bottom Frame Strip Timeline -->
+      <div class="ps-timeline-bar">
+        <div class="ps-timeline-header">
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span style="font-size: 11px; font-weight: 700; color: #f1f5f9; text-transform: uppercase; letter-spacing: 0.5px;">
+              Кадры
+            </span>
+            <span id="psFrameCountText" class="badge badge-user" style="font-size: 10px;">1 / 1</span>
+            <span style="font-size: 10px; color: #64748b;">Клик по кадру — редактировать</span>
+          </div>
+
+          <div class="ps-timeline-actions">
+            <button class="ps-btn" id="btnPsAddFrame" title="Добавить пустой кадр после текущего">
+              <span>+</span> Кадр
+            </button>
+            <button class="ps-btn" id="btnPsDupFrame" title="Дублировать текущий кадр">
+              <span>📋</span> Дубль
+            </button>
+            <button class="ps-btn" id="btnPsDelFrame" title="Удалить текущий кадр" style="color: #f87171;">
+              <span>✕</span> Удалить
+            </button>
+            <div class="ps-divider"></div>
+            <button class="ps-btn" id="btnPsFlipH" title="Отразить кадр горизонтально">
+              ↔ Г
+            </button>
+            <button class="ps-btn" id="btnPsFlipV" title="Отразить кадр вертикально">
+              ↕ В
+            </button>
+            <div class="ps-divider"></div>
+            <button class="ps-btn ps-nudge-btn" id="btnPsNudgeUp" title="Сдвинуть кадр на 1px вверх">▲</button>
+            <button class="ps-btn ps-nudge-btn" id="btnPsNudgeDown" title="Сдвинуть кадр на 1px вниз">▼</button>
+            <button class="ps-btn ps-nudge-btn" id="btnPsNudgeLeft" title="Сдвинуть кадр на 1px влево">◄</button>
+            <button class="ps-btn ps-nudge-btn" id="btnPsNudgeRight" title="Сдвинуть кадр на 1px вправо">►</button>
+          </div>
+        </div>
+
+        <!-- Frame Thumbnail Strip -->
+        <div class="ps-frame-strip" id="psFrameStrip">
+          <!-- Rendered via JS: .ps-frame-thumb-card elements -->
+        </div>
+      </div>
+    </div>
+
+    <!-- In-App Confirmation Modal (replaces native confirm() which is blocked in sandboxed iframes) -->
+    <div class="modal-overlay" id="confirmModal" style="display: none; z-index: 10005;">
+      <div class="modal-card" style="max-width: 420px;">
+        <div class="modal-header">
+          <div class="modal-title" id="confirmModalTitle">⚠️ Подтверждение</div>
+          <button class="modal-close-btn" id="btnCloseConfirmModal" title="Закрыть">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-hint" id="confirmModalMessage" style="font-size: 13px; color: #e2e8f0 !important;"></p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="btnConfirmCancel" type="button">Отмена</button>
+          <button class="btn btn-danger" id="btnConfirmOk" type="button">Подтвердить</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notification Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
